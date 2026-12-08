@@ -1,0 +1,28 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install MinGW on GitHub runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64
+
+      - name: Compile Windows executable
+        run: |
+          x86_64-w64-mingw32-g++ edgeSnapper.cpp -o edgeSnapper.exe -static -static-libgcc -static-libstdc++ -ldbghelp -lpsapi
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: edgeSnapper-windows
+          path: edgeSnapper.exe
